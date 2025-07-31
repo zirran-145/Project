@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+
+{% block title %}상담 상세 - {{ consultation.session_id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="consultation-header">
+        <a href="{{ url_for('history') }}" class="back-link">← 목록으로</a>
+        <h1>상담 기록 상세</h1>
+        <span class="session-id">세션 ID: {{ consultation.session_id }}</span>
+    </div>
+    
+    <div class="consultation-info">
+        <div class="info-item">
+            <span class="info-label">📅 상담 일시</span>
+            <span class="info-value">{{ consultation.timestamp }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">💬 대화 횟수</span>
+            <span class="info-value">{{ consultation.conversation_count }}회</span>
+        </div>
+    </div>
+    
+    <!-- 분석 결과 섹션 -->
+    <section class="analysis-section">
+        <h2>📊 상담 분석 결과</h2>
+        
+        <div class="analysis-grid">
+            <div class="analysis-card">
+                <h3>😊 상담자 정보</h3>
+                <dl>
+                    <dt>성격</dt>
+                    <dd>{{ consultation.analysis.worry_subject.personality }}</dd>
+                    <dt>태도</dt>
+                    <dd>{{ consultation.analysis.worry_subject.attitude }}</dd>
+                    <dt>감정</dt>
+                    <dd>{{ consultation.analysis.worry_subject.emotions }}</dd>
+                </dl>
+            </div>
+            
+            <div class="analysis-card">
+                <h3>💭 고민 내용</h3>
+                <dl>
+                    <dt>주요 원인</dt>
+                    <dd>{{ consultation.analysis.worry_object.main_cause }}</dd>
+                    <dt>영향 방식</dt>
+                    <dd>{{ consultation.analysis.worry_object.impact_method }}</dd>
+                    <dt>지속 기간</dt>
+                    <dd>{{ consultation.analysis.worry_object.duration }}</dd>
+                </dl>
+            </div>
+            
+            <div class="analysis-card">
+                <h3>🌍 환경 요인</h3>
+                <dl>
+                    <dt>지원 수준</dt>
+                    <dd>{{ consultation.analysis.environment.support_level }}</dd>
+                    <dt>외부 요인</dt>
+                    <dd>{{ consultation.analysis.environment.external_factors }}</dd>
+                </dl>
+            </div>
+            
+            <div class="analysis-card">
+                <h3>🤝 지원자</h3>
+                <dl>
+                    <dt>가능 여부</dt>
+                    <dd>{{ consultation.analysis.supporter.available }}</dd>
+                    <dt>유형</dt>
+                    <dd>{{ consultation.analysis.supporter.type }}</dd>
+                    <dt>지원 방식</dt>
+                    <dd>{{ consultation.analysis.supporter.support_method }}</dd>
+                </dl>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 타로 카드 추천 섹션 -->
+    <section class="cards-section">
+        <h2>🔮 추천된 타로 카드</h2>
+        
+        <div class="recommended-cards">
+            {% for card in consultation.card_recommendations %}
+            <div class="tarot-card-detail">
+                <div class="card-header">
+                    <h3>{{ card.card_name }}</h3>
+                    <span class="card-direction-badge {{ 'upright' if card.direction == '정방향' else 'reversed' }}">
+                        {{ card.direction }}
+                    </span>
+                </div>
+                
+                <div class="card-content">
+                    <div class="card-reason">
+                        <h4>추천 이유</h4>
+                        <p>{{ card.reason }}</p>
+                    </div>
+                    
+                    <div class="card-message">
+                        <h4>핵심 메시지</h4>
+                        <p>{{ card.message }}</p>
+                    </div>
+                    
+                    {% if card.scores %}
+                    <div class="card-scores">
+                        <h4>매칭 점수</h4>
+                        <div class="score-bars">
+                            <div class="score-item">
+                                <span>성격 매칭</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: {{ card.scores.personality_match * 100 }}%"></div>
+                                </div>
+                                <span class="score-value">{{ card.scores.personality_match }}</span>
+                            </div>
+                            <div class="score-item">
+                                <span>상황 매칭</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: {{ card.scores.situation_match * 100 }}%"></div>
+                                </div>
+                                <span class="score-value">{{ card.scores.situation_match }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    
+    <!-- 대화 내역 섹션 -->
+    <section class="conversation-section">
+        <h2>💬 대화 내역</h2>
+        
+        <div class="conversation-log">
+            {% for message in consultation.conversation_history %}
+            <div class="log-message {{ message.sender }}">
+                <div class="message-header">
+                    <span class="sender-name">
+                        {% if message.sender == 'user' %}👤 상담자{% else %}🔮 상담사{% endif %}
+                    </span>
+                    <span class="message-time">{{ message.timestamp }}</span>
+                </div>
+                <div class="message-body">
+                    {{ message.content }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    
+    <!-- 액션 버튼 -->
+    <div class="action-buttons">
+        <button class="btn-download" onclick="downloadConsultation('{{ consultation.session_id }}')">
+            📥 PDF로 다운로드
+        </button>
+        <button class="btn-print" onclick="window.print()">
+            🖨️ 인쇄하기
+        </button>
+    </div>
+</div>
+
+<style>
+.consultation-header {
+    margin-bottom: 30px;
+}
+
+.back-link {
+    color: #f093fb;
+    text-decoration: none;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.session-id {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9em;
+}
+
+.consultation-info {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 40px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.info-label {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9em;
+}
+
+.info-value {
+    color: white;
+    font-size: 1.1em;
+    font-weight: 500;
+}
+
+.analysis-section,
+.cards-section,
+.conversation-section {
+    margin-bottom: 50px;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.analysis-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.analysis-card h3 {
+    color: #f093fb;
+    margin-bottom: 15px;
+}
+
+.analysis-card dl {
+    margin: 0;
+}
+
+.analysis-card dt {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9em;
+    margin-top: 10px;
+}
+
+.analysis-card dd {
+    color: white;
+    margin: 5px 0 15px 0;
+}
+
+.recommended-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.tarot-card-detail {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 30px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.card-direction-badge {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+}
+
+.card-direction-badge.upright {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+}
+
+.card-direction-badge.reversed {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+}
+
+.card-content > div {
+    margin-bottom: 20px;
+}
+
+.card-content h4 {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 10px;
+}
+
+.score-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.score-item {
+    display: grid;
+    grid-template-columns: 100px 1fr 50px;
+    align-items: center;
+    gap: 10px;
+}
+
+.score-bar {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    height: 8px;
+    overflow: hidden;
+}
+
+.score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+}
+
+.conversation-log {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 15px;
+    padding: 20px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.log-message {
+    margin-bottom: 20px;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.log-message.user {
+    background: rgba(102, 126, 234, 0.1);
+    margin-left: 50px;
+}
+
+.log-message.bot {
+    background: rgba(255, 255, 255, 0.05);
+    margin-right: 50px;
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.9em;
+}
+
+.sender-name {
+    font-weight: 500;
+    color: #f093fb;
+}
+
+.message-time {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.message-body {
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.btn-download,
+.btn-print {
+    padding: 15px 30px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1em;
+}
+
+.btn-download {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.btn-print {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-download:hover,
+.btn-print:hover {
+    transform: translateY(-2px);
+}
+
+/* 인쇄 스타일 */
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+    
+    .stars,
+    .back-link,
+    .action-buttons {
+        display: none;
+    }
+    
+    .container {
+        background: none;
+        box-shadow: none;
+    }
+}
+</style>
+
+<script>
+function downloadConsultation(sessionId) {
+    window.location.href = `/api/download_consultation/${sessionId}`;
+}
+</script>
+{% endblock %}

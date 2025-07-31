@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}500 - 서버 오류{% endblock %}
+
+{% block content %}
+<div class="container error-container">
+    <div class="error-content">
+        <h1 class="error-code">500</h1>
+        <h2 class="error-title">서버 오류가 발생했습니다</h2>
+        <p class="error-message">
+            죄송합니다. 일시적인 문제가 발생했습니다.<br>
+            타로 카드의 신비한 힘이 너무 강했나 봅니다.
+        </p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="button-primary">
+                🏠 메인으로 돌아가기
+            </a>
+            <button onclick="window.location.reload()" class="button-secondary">
+                🔄 다시 시도
+            </button>
+        </div>
+        <div class="error-illustration">
+            <div class="glitch-card">🔮</div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+}
+
+.error-content {
+    max-width: 500px;
+    padding: 40px;
+}
+
+.error-code {
+    font-size: 8em;
+    font-weight: 700;
+    background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+    line-height: 1;
+}
+
+.error-title {
+    font-size: 2em;
+    margin: 20px 0;
+    color: #ffffff;
+}
+
+.error-message {
+    font-size: 1.1em;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.error-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.button-primary {
+    display: inline-block;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 15px 30px;
+    border-radius: 30px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+    border: none;
+    cursor: pointer;
+}
+
+.button-secondary {
+    display: inline-block;
+    background: transparent;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 30px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(240, 147, 251, 0.5);
+    cursor: pointer;
+}
+
+.button-primary:hover,
+.button-secondary:hover {
+    transform: translateY(-2px);
+}
+
+.glitch-card {
+    font-size: 4em;
+    margin-top: 40px;
+    animation: glitch 2s infinite;
+}
+
+@keyframes glitch {
+    0%, 100% { 
+        transform: translate(0);
+        filter: hue-rotate(0deg);
+    }
+    20% { 
+        transform: translate(-2px, 2px);
+        filter: hue-rotate(90deg);
+    }
+    40% { 
+        transform: translate(-2px, -2px);
+        filter: hue-rotate(180deg);
+    }
+    60% { 
+        transform: translate(2px, 2px);
+        filter: hue-rotate(270deg);
+    }
+    80% { 
+        transform: translate(2px, -2px);
+        filter: hue-rotate(360deg);
+    }
+}
+</style>
+{% endblock %}

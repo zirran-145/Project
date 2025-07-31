@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔮 타로 상담 - 마음의 지도를 찾아서</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- 배경 별 효과 -->
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🔮 타로 상담</h1>
+            <p>당신의 마음속 이야기를 들려주세요</p>
+        </div>
+        
+        <!-- 진행 단계 표시 -->
+        <div class="progress-indicator">
+            <div class="progress-step active" id="step1">
+                <div class="step-circle">1</div>
+                <div class="step-label">상담 시작</div>
+            </div>
+            <div class="progress-step" id="step2">
+                <div class="step-circle">2</div>
+                <div class="step-label">대화 진행</div>
+            </div>
+            <div class="progress-step" id="step3">
+                <div class="step-circle">3</div>
+                <div class="step-label">카드 선택</div>
+            </div>
+        </div>
+        
+        <!-- 시작 화면 -->
+        <div class="start-screen" id="startScreen">
+            <h2>안녕하세요! 저는 당신의 타로 상담사입니다.</h2>
+            <p style="margin-top: 20px; color: rgba(255, 255, 255, 0.8);">
+                편안한 마음으로 현재 겪고 계신 고민이나 궁금한 점을 이야기해주세요.<br>
+                함께 마음의 길을 찾아가겠습니다.
+            </p>
+            <button class="start-button" onclick="startConsultation()">상담 시작하기</button>
+        </div>
+        
+        <!-- 채팅 영역 -->
+        <div class="chat-container" id="chatContainer"></div>
+        
+        <!-- 입력 영역 -->
+        <div class="input-container" id="inputContainer">
+            <input type="text" class="chat-input" id="chatInput" placeholder="마음을 편하게 이야기해주세요..." onkeypress="handleKeyPress(event)">
+            <button class="send-button" id="sendButton" onclick="sendMessage()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"/>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- 분석 진행률 표시 -->
+        <div class="analysis-progress" id="analysisProgress">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span>상담 분석 중...</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <!-- 카드 결과 영역 -->
+        <div class="card-results" id="cardResults">
+            <h2 style="text-align: center; margin-bottom: 30px;">✨ 당신을 위한 타로 카드</h2>
+            <div id="cardList"></div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/tarot-consultation.js') }}"></script>
+</body>
+</html>
